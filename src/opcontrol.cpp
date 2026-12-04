@@ -12,10 +12,10 @@
 
 class OpControl {
 private:
-  inline static size_t level_ = 1;
-  inline static float init_height_ = init_heights::ALLIANCE;
+  size_t level_ = 1;
+  float init_height_ = init_heights::ALLIANCE;
 private:
-  static void lift_incr() {
+  void lift_incr() {
     const auto prev_target = lift.get_target();
 
     lift.set_target(get_height_at_level(level_ += 1, init_height_));
@@ -29,7 +29,7 @@ private:
     }
   }
 
-  static void lift_decr() {
+  void lift_decr() {
     if (level_ == 1) {
       return;
     }
@@ -41,7 +41,7 @@ private:
     }
   }
 
-  static void score(pros::controller_digital_e_t cancel_btn) {
+  void score(pros::controller_digital_e_t cancel_btn) {
     lift.set_target(get_height_at_level(level_ - 0.25, init_height_));
     claw.set_target_angle(130);
     for (size_t time = 0; time < 500; time += 10) {
@@ -65,7 +65,7 @@ private:
     claw.set_target_angle(claw_angle::CLIMB);
   }
 
-  static void toggle_init_height() {
+  void toggle_init_height() {
     if (init_height_ == init_heights::ALLIANCE) {
       ctrler.rumble("--");
       init_height_ = init_heights::NEUTRAL;
@@ -79,14 +79,14 @@ private:
     }
   }
 public:
- static void chassis_update() {
+ void chassis_update() {
     const auto linear = ctrler.get_analog(pros::E_CONTROLLER_ANALOG_LEFT_Y);
     const auto angular = ctrler.get_analog(pros::E_CONTROLLER_ANALOG_RIGHT_X);
 
     chassis.arcade(linear, angular);
   }
 
-  static void lift_update() {
+  void lift_update() {
     const auto prev_level = level_;
 
     if (ctrler.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_R1)) lift_incr();
@@ -97,7 +97,7 @@ public:
     }
   }
 
-  static void intake_update() {
+  void intake_update() {
     claw.set_state(ClawState::INTAKING);
 
     if (ctrler.get_digital(pros::E_CONTROLLER_DIGITAL_L1)) {
@@ -114,13 +114,13 @@ public:
     intake.set_mode(IntakeMode::STOPPED);
   }
 
-  static void score_update() {
+  void score_update() {
     if (ctrler.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_Y)) {
       score(pros::E_CONTROLLER_DIGITAL_Y);
     }
   }
 
-  static void update() {
+  void update() {
     chassis_update();
     lift_update();
     intake_update();
@@ -151,7 +151,7 @@ public:
     }
   }
 
-  static void loop() {
+  void loop() {
     while (true) {
       update();
       pros::delay(10);
@@ -160,5 +160,7 @@ public:
 };
 
 void opcontrol() {
-  OpControl::loop();
+  OpControl op_ctrl;
+
+  op_ctrl.loop();
 }
